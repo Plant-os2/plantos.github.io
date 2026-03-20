@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#3B6D11">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Plant·OS">
+<title>Plant·OS — Smart Garden System</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#f0f4ec;min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:20px 0;font-family:'Outfit',sans-serif;}
+:root{--green:#3B6D11;--gl:#EAF3DE;--gm:#639922;--teal:#0F6E56;--tl:#E1F5EE;--amber:#BA7517;--al:#FAEEDA;--red:#A32D2D;--rl:#FCEBEB;--blue:#185FA5;--bl:#E6F1FB;--gray:#5F5E5A;--grl:#F1EFE8;--t:#1a1a18;--t2:#5F5E5A;--bg:#ffffff;--bg2:#f6f5f0;--bdr:rgba(0,0,0,0.1);--f:'Outfit',sans-serif;--m:'DM Mono',monospace;}
+@media(prefers-color-scheme:dark){body{background:#1a1f16;}:root{--t:#f0ede8;--t2:#888780;--bg:#242820;--bg2:#1e221a;--bdr:rgba(255,255,255,0.1);}}
+.app{font-family:var(--f);width:100%;max-width:430px;background:var(--bg);min-height:100vh;overflow:hidden;}
+@media(min-width:500px){.app{border-radius:24px;min-height:auto;border:1px solid var(--bdr);box-shadow:0 8px 40px rgba(0,0,0,0.12);}}
+.screen{display:none;}.screen.active{display:block;}
+.sbar{background:var(--green);color:#C0DD97;padding:10px 20px 8px;display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:500;}
+.ah{background:var(--green);padding:4px 20px 28px;text-align:center;}
+.alo{width:60px;height:60px;border-radius:18px;background:#085041;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 14px;}
+.at{font-size:22px;font-weight:600;color:#EAF3DE;letter-spacing:-0.3px;}
+.as2{font-size:13px;color:#9FE1CB;margin-top:4px;}
+.ab{padding:22px 20px;}
+.fl{font-size:12px;font-weight:500;color:var(--t2);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;}
+.fw{margin-bottom:14px;}
+.aif{width:100%;padding:13px 14px;border-radius:12px;border:0.5px solid var(--bdr);background:var(--bg2);font-family:var(--f);font-size:14px;color:var(--t);outline:none;transition:border-color 0.2s;}
+.aif:focus{border-color:#9FE1CB;box-shadow:0 0 0 3px rgba(99,153,34,0.1);}
+.aif.email-field{text-transform:lowercase;}
+.aif.err-field{border-color:#F09595;}
+.btn{width:100%;padding:14px;border-radius:14px;border:none;background:var(--green);color:#EAF3DE;font-family:var(--f);font-size:15px;font-weight:600;cursor:pointer;transition:all 0.2s;margin-top:4px;display:block;}
+.btn:hover{background:var(--gm);}
+.btn:active{transform:scale(0.98);}
+.btn.sec{background:var(--bg2);color:var(--t);border:0.5px solid var(--bdr);margin-top:10px;}
+.btn.sec:hover{background:var(--gl);border-color:#C0DD97;color:var(--green);}
+.btn:disabled{opacity:0.4;cursor:not-allowed;transform:none;}
+.errmsg{border-radius:10px;padding:10px 13px;font-size:12px;margin-bottom:14px;display:none;line-height:1.6;}
+.errmsg.show{display:block;}
+.errmsg.red{background:var(--rl);border:0.5px solid #F7C1C1;color:#791F1F;}
+.errmsg.amber{background:var(--al);border:0.5px solid #FAC775;color:#633806;}
+.str-bar{height:3px;border-radius:3px;background:var(--bdr);margin-top:8px;overflow:hidden;}
+.str-fill{height:100%;border-radius:3px;transition:width 0.4s,background 0.4s;width:0%;}
+.str-lbl{font-size:11px;margin-top:5px;font-family:var(--m);}
+.shdr{background:var(--green);padding:4px 20px 24px;}
+.sbk{background:none;border:none;color:#9FE1CB;font-family:var(--f);font-size:13px;cursor:pointer;padding:0;margin-bottom:10px;display:flex;align-items:center;gap:5px;}
+.sbk:hover{color:#EAF3DE;}
+.stpr{display:flex;align-items:center;margin-bottom:16px;}
+.sdot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;font-family:var(--m);flex-shrink:0;}
+.sdot.done{background:#085041;color:#5DCAA5;}
+.sdot.active{background:#EAF3DE;color:var(--green);}
+.sdot.todo{background:rgba(255,255,255,0.15);color:#9FE1CB;}
+.sline{flex:1;height:2px;background:rgba(255,255,255,0.2);}
+.sline.done{background:#5DCAA5;}
+.stitle{font-size:20px;font-weight:600;color:#EAF3DE;letter-spacing:-0.3px;}
+.ssub{font-size:13px;color:#9FE1CB;margin-top:3px;}
+.sbody{padding:18px 20px;}
+.ic{background:var(--bg2);border:0.5px solid var(--bdr);border-radius:14px;padding:16px;margin-bottom:12px;}
+.ir{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px;}
+.ir:last-child{margin-bottom:0;}
+.inum{width:26px;height:26px;border-radius:8px;background:var(--gl);color:var(--green);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;font-family:var(--m);flex-shrink:0;margin-top:1px;}
+.itx{font-size:13px;color:var(--t);line-height:1.65;flex:1;}
+.ci{background:var(--bg);border:0.5px solid var(--bdr);border-radius:6px;padding:2px 7px;font-family:var(--m);font-size:11px;color:var(--green);display:inline-block;}
+.wtbl{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px;}
+.wtbl th{text-align:left;padding:6px 10px;font-size:11px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:0.5px;border-bottom:0.5px solid var(--bdr);}
+.wtbl td{padding:8px 10px;border-bottom:0.5px solid var(--bdr);color:var(--t);}
+.wtbl tr:last-child td{border-bottom:none;}
+.pbadge{display:inline-block;font-family:var(--m);font-size:11px;font-weight:600;padding:2px 8px;border-radius:6px;}
+.cpw{position:relative;}
+.cpp{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-family:var(--m);font-size:13px;color:var(--t2);pointer-events:none;}
+.cpi{padding-left:70px!important;}
+.vrow{display:flex;gap:8px;align-items:flex-start;}
+.vbtn{padding:13px 16px;border-radius:12px;border:0.5px solid var(--bdr);background:var(--bg2);font-family:var(--f);font-size:13px;font-weight:500;color:var(--t);cursor:pointer;white-space:nowrap;transition:all 0.2s;flex-shrink:0;}
+.vbtn:hover:not(:disabled){background:var(--bl);border-color:#B5D4F4;color:var(--blue);}
+.vbtn:disabled{opacity:0.4;cursor:not-allowed;}
+.vres{border-radius:10px;padding:12px 14px;font-size:12px;margin-top:10px;display:none;line-height:1.7;}
+.vres.ok{background:var(--gl);border:0.5px solid #C0DD97;color:#27500A;display:block;}
+.vres.fail{background:var(--rl);border:0.5px solid #F7C1C1;color:#791F1F;display:block;}
+.vres.pinging{background:var(--bl);border:0.5px solid #B5D4F4;color:#0C447C;display:block;}
+.vres.warn{background:var(--al);border:0.5px solid #FAC775;color:#633806;display:block;}
+.scrow{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:0.5px solid var(--bdr);}
+.scrow:last-child{border-bottom:none;}
+.scl{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--t);flex:1;}
+.sval-inline{font-size:11px;color:var(--t2);font-family:var(--m);margin-left:2px;}
+.spill{font-size:11px;font-weight:500;padding:3px 10px;border-radius:20px;font-family:var(--m);white-space:nowrap;flex-shrink:0;}
+.s-ok{background:var(--gl);color:var(--green);}
+.s-wt{background:var(--grl);color:var(--gray);}
+.s-chk{background:var(--bl);color:var(--blue);}
+.s-err{background:var(--rl);color:var(--red);}
+.prog-bar{height:5px;border-radius:5px;background:var(--bdr);overflow:hidden;margin:8px 0;}
+.prog-fill{height:100%;background:var(--green);border-radius:5px;transition:width 0.3s ease;}
+.hdr{background:var(--green);padding:4px 20px 20px;}
+.htop{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+.htitle{font-size:22px;font-weight:600;color:#EAF3DE;letter-spacing:-0.3px;}
+.hsub{font-size:13px;color:#9FE1CB;margin-top:2px;}
+.uavbtn{width:36px;height:36px;border-radius:11px;background:#085041;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:#5DCAA5;cursor:pointer;border:none;}
+.uavbtn:hover{background:#0F6E56;}
+.hbdgs{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
+.bdg{font-size:11px;font-weight:500;padding:4px 10px;border-radius:20px;font-family:var(--m);}
+.b-on{background:#085041;color:#5DCAA5;}.b-auto{background:#3B6D11;color:#C0DD97;}.b-usr{background:#085041;color:#9FE1CB;}
+.nav{display:flex;border-bottom:0.5px solid var(--bdr);background:var(--bg);}
+.ntab{flex:1;padding:10px 2px;text-align:center;font-size:11px;font-weight:500;color:var(--t2);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.2s;font-family:var(--f);background:none;border-top:none;border-left:none;border-right:none;white-space:nowrap;}
+.ntab.active{color:var(--green);border-bottom-color:var(--gm);}
+.ntab:hover:not(.active){background:var(--bg2);}
+.panel{display:none;padding:16px;}.panel.active{display:block;}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.scard{background:var(--bg2);border-radius:14px;padding:14px 12px;border:0.5px solid var(--bdr);}
+.sico{font-size:20px;margin-bottom:6px;}
+.slbl2{font-size:11px;color:var(--t2);font-weight:500;text-transform:uppercase;letter-spacing:0.5px;}
+.sval{font-size:26px;font-weight:600;font-family:var(--m);margin-top:2px;line-height:1;}
+.sunit{font-size:13px;font-weight:400;margin-left:2px;}
+.sbar3{height:4px;border-radius:4px;background:var(--bdr);margin-top:8px;overflow:hidden;}
+.sfill{height:100%;border-radius:4px;transition:width 1s ease,background 1s ease;}
+.sstat{font-size:10px;font-weight:500;margin-top:6px;}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:4px;}
+.d-g{background:#639922;}.d-a{background:#EF9F27;}.d-r{background:#E24B4A;}
+.pcard2{background:var(--bg);border:0.5px solid var(--bdr);border-radius:16px;padding:16px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;}
+.pleft{display:flex;align-items:center;gap:12px;}
+.pico2{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;transition:background 0.4s;}
+.pico2.on{background:var(--tl);}.pico2.off{background:var(--grl);}
+.plbl2{font-size:15px;font-weight:500;color:var(--t);}
+.psub2{font-size:12px;color:var(--t2);margin-top:2px;}
+.tgl{width:50px;height:26px;border-radius:13px;background:#D3D1C7;position:relative;cursor:pointer;transition:background 0.3s;border:none;flex-shrink:0;}
+.tgl.on{background:var(--gm);}
+.tgl::after{content:'';position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;top:3px;left:3px;transition:left 0.3s;}
+.tgl.on::after{left:27px;}
+.slbl3{font-size:11px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:0.8px;margin-bottom:10px;margin-top:4px;}
+.alrt{border-radius:12px;padding:12px 14px;margin-bottom:10px;display:flex;align-items:flex-start;gap:10px;border:0.5px solid;}
+.aico{font-size:16px;flex-shrink:0;margin-top:1px;}
+.atit{font-size:13px;font-weight:600;}
+.amsg2{font-size:12px;margin-top:2px;}
+.atm{font-size:11px;font-family:var(--m);margin-top:4px;}
+.a-ok{background:var(--gl);border-color:#C0DD97;}
+.a-ok .atit{color:#173404;}.a-ok .amsg2,.a-ok .atm{color:#27500A;}
+.a-wn{background:var(--al);border-color:#FAC775;}
+.a-wn .atit{color:#633806;}.a-wn .amsg2,.a-wn .atm{color:#854F0B;}
+.a-in{background:var(--bl);border-color:#B5D4F4;}
+.a-in .atit{color:#042C53;}.a-in .amsg2,.a-in .atm{color:#0C447C;}
+.tviz{background:var(--bg2);border-radius:14px;padding:16px;border:0.5px solid var(--bdr);margin-bottom:14px;display:flex;align-items:center;gap:16px;}
+.touter{width:48px;height:80px;border:2px solid #B4B2A9;border-radius:6px;background:var(--bg);overflow:hidden;position:relative;}
+.twater{position:absolute;bottom:0;left:0;right:0;background:#85B7EB;border-radius:0 0 4px 4px;transition:height 1s ease;}
+.tpct{font-size:20px;font-weight:600;font-family:var(--m);color:var(--blue);}
+.strow{display:flex;gap:8px;margin-bottom:14px;}
+.stcard{flex:1;background:var(--bg2);border-radius:12px;padding:12px 10px;border:0.5px solid var(--bdr);text-align:center;}
+.stnum{font-size:20px;font-weight:600;font-family:var(--m);color:var(--t);}
+.stlbl{font-size:10px;color:var(--t2);margin-top:3px;font-weight:500;text-transform:uppercase;letter-spacing:0.4px;}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:500;padding:4px 10px;border-radius:20px;font-family:var(--m);}
+.ch-g{background:var(--gl);color:var(--green);}.ch-a{background:var(--al);color:var(--amber);}.ch-r{background:#FCEBEB;color:var(--red);}
+.adec{background:var(--gl);border:0.5px solid #9FE1CB;border-radius:12px;padding:12px 14px;margin-bottom:14px;}
+.adec.blk{background:var(--al);border-color:#FAC775;}
+.adtl{font-size:12px;font-weight:600;color:var(--green);text-transform:uppercase;letter-spacing:0.5px;}
+.adtl.blk{color:var(--amber);}
+.adrn{font-size:13px;color:#27500A;margin-top:4px;}
+.adrn.blk{color:#633806;}
+.dvd{border:none;border-top:0.5px solid var(--bdr);margin:14px 0;}
+.cbtn{width:100%;padding:14px;border-radius:14px;border:0.5px solid var(--bdr);background:var(--bg2);font-family:var(--f);font-size:14px;font-weight:500;color:var(--t);cursor:pointer;display:flex;align-items:center;gap:10px;margin-bottom:10px;transition:all 0.2s;text-align:left;}
+.cbtn:hover{background:var(--gl);border-color:#C0DD97;color:var(--green);}
+.cbtn:active{transform:scale(0.98);}
+.bdesc{font-size:11px;color:var(--t2);margin-top:2px;}
+.thrrow{margin-bottom:16px;}
+.thrhdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.thrn{font-size:13px;font-weight:500;color:var(--t);}
+.thrv{font-size:13px;font-weight:600;font-family:var(--m);color:var(--green);}
+input[type=range]{width:100%;accent-color:var(--gm);}
+.profav{width:72px;height:72px;border-radius:20px;background:var(--gl);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:600;color:var(--green);margin:0 auto 12px;}
+.profcard{background:var(--bg2);border:0.5px solid var(--bdr);border-radius:14px;padding:14px;margin-bottom:12px;}
+.prow{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:0.5px solid var(--bdr);}
+.prow:last-child{border-bottom:none;}
+.pk{font-size:13px;color:var(--t2);}
+.pv{font-size:13px;font-weight:500;color:var(--t);}
+.sobt{width:100%;padding:14px;border-radius:14px;border:0.5px solid #F7C1C1;background:#FCEBEB;color:#791F1F;font-family:var(--f);font-size:15px;font-weight:600;cursor:pointer;transition:all 0.2s;}
+.sobt:hover{background:#F7C1C1;}
+.fab{position:sticky;bottom:16px;right:16px;float:right;width:52px;height:52px;border-radius:16px;background:var(--green);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:22px;color:#EAF3DE;transition:all 0.2s;margin-right:16px;}
+.fab:hover{background:var(--gm);transform:scale(1.05);}
+.chat-wrap{display:flex;flex-direction:column;height:500px;}
+.chat-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;}
+.cmsg{max-width:82%;padding:10px 13px;border-radius:14px;font-size:13px;line-height:1.6;}
+.cbot{background:var(--bg2);border:0.5px solid var(--bdr);color:var(--t);border-radius:14px 14px 14px 4px;align-self:flex-start;}
+.cuser{background:var(--green);color:#EAF3DE;border-radius:14px 14px 4px 14px;align-self:flex-end;}
+.ctm{font-size:10px;font-family:var(--m);margin-top:4px;opacity:0.65;}
+.chat-bar{display:flex;gap:8px;padding:12px 14px;border-top:0.5px solid var(--bdr);background:var(--bg);}
+.chat-inp{flex:1;padding:11px 14px;border-radius:12px;border:0.5px solid var(--bdr);background:var(--bg2);font-family:var(--f);font-size:13px;color:var(--t);outline:none;}
+.chat-inp:focus{border-color:#9FE1CB;}
+.chat-send{padding:11px 18px;border-radius:12px;border:none;background:var(--green);color:#EAF3DE;font-family:var(--f);font-size:13px;font-weight:600;cursor:pointer;}
+.chat-send:hover{background:var(--gm);}
+.qchips{padding:8px 14px;border-top:0.5px solid var(--bdr);background:var(--bg2);min-height:42px;}
+.qchip{display:inline-block;background:var(--gl);color:var(--green);border:0.5px solid #C0DD97;border-radius:20px;padding:5px 12px;font-size:12px;font-weight:500;cursor:pointer;margin:3px;font-family:var(--f);}
+.qchip:hover{background:#C0DD97;}
+.sup-hero{background:var(--green);border-radius:16px;padding:18px;margin-bottom:14px;text-align:center;}
+.sup-hero-t{font-size:16px;font-weight:600;color:#EAF3DE;}
+.sup-hero-s{font-size:12px;color:#9FE1CB;margin-top:4px;}
+.tab-pill{display:flex;background:var(--bg2);border-radius:10px;padding:3px;margin-bottom:14px;border:0.5px solid var(--bdr);}
+.tpb{flex:1;padding:8px 4px;border-radius:8px;border:none;background:none;font-family:var(--f);font-size:11px;font-weight:500;color:var(--t2);cursor:pointer;transition:all 0.2s;}
+.tpb.active{background:var(--bg);color:var(--green);border:0.5px solid var(--bdr);}
+.bsr{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;}
+.bsr:last-child{margin-bottom:0;}
+.bsn{width:22px;height:22px;border-radius:7px;background:var(--gl);color:var(--green);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;font-family:var(--m);flex-shrink:0;margin-top:1px;}
+.bst{font-size:13px;color:var(--t);line-height:1.6;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.spinning{animation:spin 0.9s linear infinite;display:inline-block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:translateY(0);}}
+.fadein{animation:fadeIn 0.25s ease;}
+@keyframes tdot{0%,60%,100%{opacity:0.25;}30%{opacity:1;}}
+.tdot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--t2);animation:tdot 1.2s infinite;margin:0 2px;}
+.tdot:nth-child(2){animation-delay:0.2s;}
+.tdot:nth-child(3){animation-delay:0.4s;}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="sbar"><span id="clk">9:41 AM</span><span style="font-weight:600;letter-spacing:1px;">PLANT·OS</span><span style="font-family:var(--m);font-size:11px;">v2.1</span></div>
+
+<div class="screen active" id="S-signin">
+  <div class="ah"><div class="alo">🌿</div><div class="at">Welcome back</div><div class="as2">Sign in to your garden</div></div>
+  <div class="ab">
+    <div class="errmsg red" id="si-err"></div>
+    <div class="errmsg amber" id="si-dw">Only <b>@garden.com</b> accounts are supported.</div>
+    <div class="fw"><div class="fl">Email</div><input class="aif email-field" type="email" id="si-e" placeholder="you@garden.com" oninput="this.value=this.value.toLowerCase();chkDomain(this,'si-dw')" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
+    <div class="fw"><div class="fl">Password</div><input class="aif" type="password" id="si-p" placeholder="••••••••" onkeydown="if(event.key==='Enter')doSignIn()" autocomplete="current-password"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+      <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--t2);"><div id="rem" style="width:18px;height:18px;border-radius:5px;border:0.5px solid var(--bdr);background:var(--gl);display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--green);cursor:pointer;" onclick="this.textContent=this.textContent?'':'✓';">✓</div>Remember me</div>
+      <span style="font-size:13px;color:var(--green);cursor:pointer;font-weight:500;" onclick="go('S-forgot')">Forgot password?</span>
+    </div>
+    <button class="btn" onclick="doSignIn()">Sign in</button>
+    <div style="display:flex;align-items:center;gap:12px;margin:16px 0;"><div style="flex:1;border-top:0.5px solid var(--bdr);"></div><span style="font-size:12px;color:var(--t2);">or</span><div style="flex:1;border-top:0.5px solid var(--bdr);"></div></div>
+    <button class="btn sec" onclick="go('S-signup')">Create an account</button>
+  </div>
+</div>
+
+<div class="screen" id="S-signup">
+  <div class="ah"><div class="alo">🌱</div><div class="at">Create account</div><div class="as2">Step 1 of 3 — your details</div></div>
+  <div class="ab">
+    <div class="errmsg red" id="su-err"></div>
+    <div class="errmsg amber" id="su-dw">Only <b>@garden.com</b> accounts are supported.</div>
+    <div class="fw"><div class="fl">Full name</div><input class="aif" type="text" id="su-n" placeholder="Alex Green"></div>
+    <div class="fw"><div class="fl">Email</div><input class="aif email-field" type="email" id="su-e" placeholder="you@garden.com" oninput="this.value=this.value.toLowerCase();chkDomain(this,'su-dw')" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
+    <div class="fw"><div class="fl">Password</div><input class="aif" type="password" id="su-p" placeholder="Min. 8 characters" oninput="chkStr(this.value)">
+      <div class="str-bar"><div class="str-fill" id="strf"></div></div>
+      <div class="str-lbl" id="strl" style="color:var(--t2);">Enter a password</div>
+    </div>
+    <div class="fw"><div class="fl">Garden name</div><input class="aif" type="text" id="su-g" placeholder="My Balcony Garden"></div>
+    <button class="btn" onclick="doSignUp()">Continue → Link ESP32</button>
+    <button class="btn sec" onclick="go('S-signin')">← Back to sign in</button>
+  </div>
+</div>
+
+<div class="screen" id="S-forgot">
+  <div class="ah"><div class="alo">🔑</div><div class="at">Reset password</div><div class="as2">We'll send a reset link</div></div>
+  <div class="ab">
+    <div id="rst-ok" style="background:var(--gl);border:0.5px solid #C0DD97;border-radius:10px;padding:11px 13px;font-size:12px;color:#27500A;margin-bottom:14px;display:none;">Reset link sent! Check your inbox.</div>
+    <div class="errmsg amber" id="fg-dw">Only <b>@garden.com</b> accounts are supported.</div>
+    <div class="fw"><div class="fl">Email</div><input class="aif email-field" type="email" id="fg-e" placeholder="you@garden.com" oninput="this.value=this.value.toLowerCase();chkDomain(this,'fg-dw')" autocapitalize="none" autocorrect="off" spellcheck="false"></div>
+    <button class="btn" onclick="doReset()">Send reset link</button>
+    <button class="btn sec" onclick="go('S-signin')">← Back</button>
+  </div>
+</div>
+
+<div class="screen" id="S-esp-setup">
+  <div class="shdr">
+    <button class="sbk" onclick="go('S-signup')">← Back</button>
+    <div class="stpr"><div class="sdot done">✓</div><div class="sline done"></div><div class="sdot active">2</div><div class="sline"></div><div class="sdot todo">3</div></div>
+    <div class="stitle">Set up your ESP32</div><div class="ssub">Step 2 of 3 — hardware &amp; wiring</div>
+  </div>
+  <div class="sbody">
+    <div class="tab-pill">
+      <button class="tpb active" id="tab-wiring-btn" onclick="showSub('wiring')">Wiring</button>
+      <button class="tpb" id="tab-wifi-btn" onclick="showSub('wifi')">Wi-Fi config</button>
+      <button class="tpb" id="tab-flash-btn" onclick="showSub('flash')">Flash firmware</button>
+    </div>
+    <div id="sub-wiring">
+      <div style="background:var(--bl);border:0.5px solid #B5D4F4;border-radius:10px;padding:10px 13px;font-size:12px;color:#0C447C;margin-bottom:12px;">Wire all sensors before powering the ESP32.</div>
+      <div class="ic">
+        <table class="wtbl">
+          <tr><th>Sensor</th><th>ESP32 pin</th><th>Type</th></tr>
+          <tr><td>DHT22 data</td><td><span class="pbadge" style="background:var(--gl);color:var(--green);">GPIO 4</span></td><td style="color:var(--t2);">Signal</td></tr>
+          <tr><td>Soil moisture AO</td><td><span class="pbadge" style="background:var(--bl);color:var(--blue);">GPIO 34</span></td><td style="color:var(--t2);">Analog</td></tr>
+          <tr><td>LDR light</td><td><span class="pbadge" style="background:var(--al);color:var(--amber);">GPIO 35</span></td><td style="color:var(--t2);">Analog</td></tr>
+          <tr><td>HC-SR04 TRIG</td><td><span class="pbadge" style="background:var(--tl);color:var(--teal);">GPIO 18</span></td><td style="color:var(--t2);">Output</td></tr>
+          <tr><td>HC-SR04 ECHO</td><td><span class="pbadge" style="background:var(--tl);color:var(--teal);">GPIO 19</span></td><td style="color:var(--t2);">Input</td></tr>
+          <tr><td>Pump relay IN</td><td><span class="pbadge" style="background:var(--rl);color:var(--red);">GPIO 26</span></td><td style="color:var(--t2);">Digital</td></tr>
+          <tr><td>All VCC</td><td><span class="pbadge" style="background:var(--gl);color:var(--green);">3.3V</span></td><td style="color:var(--t2);">Power</td></tr>
+          <tr><td>All GND</td><td><span class="pbadge" style="background:var(--grl);color:var(--gray);">GND</span></td><td style="color:var(--t2);">Ground</td></tr>
+        </table>
+      </div>
+      <div class="ic">
+        <div class="ir"><div class="inum">1</div><div class="itx"><b>DHT22</b> — Pin 1→3.3V, Pin 2→GPIO 4 (add 10kΩ pull-up to 3.3V), Pin 4→GND.</div></div>
+        <div class="ir"><div class="inum">2</div><div class="itx"><b>Soil sensor</b> — VCC→3.3V, GND→GND, AO→GPIO 34. Insert probes into soil.</div></div>
+        <div class="ir"><div class="inum">3</div><div class="itx"><b>LDR</b> — One leg→3.3V, other→GPIO 35 + 10kΩ to GND (voltage divider).</div></div>
+        <div class="ir"><div class="inum">4</div><div class="itx"><b>HC-SR04</b> — VCC→5V (level shifter on ECHO), TRIG→GPIO 18, ECHO→GPIO 19, GND→GND.</div></div>
+        <div class="ir"><div class="inum">5</div><div class="itx"><b>Pump relay</b> — VCC→5V, GND→GND, IN→GPIO 26. Pump on NO terminal.</div></div>
+      </div>
+      <button class="btn" onclick="showSub('wifi')">Next → Wi-Fi config</button>
+    </div>
+    <div id="sub-wifi" style="display:none;">
+      <div class="ic">
+        <div class="ir"><div class="inum">1</div><div class="itx">Open firmware in Arduino IDE and find these lines near the top:</div></div>
+        <div style="background:#2C2C2A;border-radius:10px;padding:12px;font-family:var(--m);font-size:11px;color:#C0DD97;line-height:2;margin:8px 0 12px;"><span style="color:#888;">const char*</span> SSID = <span style="color:#FAC775;">"YOUR_WIFI"</span>;<br><span style="color:#888;">const char*</span> PASSWORD = <span style="color:#FAC775;">"YOUR_PASS"</span>;</div>
+        <div class="ir"><div class="inum">2</div><div class="itx">Replace with your actual Wi-Fi name and password (case-sensitive).</div></div>
+        <div class="ir"><div class="inum">3</div><div class="itx">Phone and ESP32 must be on the <b>same Wi-Fi network</b>.</div></div>
+      </div>
+      <div style="display:flex;gap:10px;"><button class="btn sec" style="margin-top:0;" onclick="showSub('wiring')">← Wiring</button><button class="btn" style="margin-top:0;flex:1;" onclick="showSub('flash')">Next → Flash</button></div>
+    </div>
+    <div id="sub-flash" style="display:none;">
+      <div class="ic">
+        <div class="ir"><div class="inum">1</div><div class="itx">Install <b>Arduino IDE 2.x</b>. Board Manager → search "esp32 by Espressif".</div></div>
+        <div class="ir"><div class="inum">2</div><div class="itx">Libraries: <span class="ci">DHT sensor library</span> (Adafruit) + <span class="ci">ArduinoJson</span>.</div></div>
+        <div class="ir"><div class="inum">3</div><div class="itx">Connect via USB. <b>Tools → Board → ESP32 Dev Module</b> + correct Port.</div></div>
+        <div class="ir"><div class="inum">4</div><div class="itx">Click <b>Upload (→)</b>. Serial Monitor at 115200 baud — copy the IP address printed.</div></div>
+        <div class="ir"><div class="inum">5</div><div class="itx">Valid IP examples: <span class="ci">192.168.1.47</span>, <span class="ci">10.0.0.55</span> — always a private network address.</div></div>
+      </div>
+      <div style="display:flex;gap:10px;"><button class="btn sec" style="margin-top:0;" onclick="showSub('wifi')">← Wi-Fi</button><button class="btn" style="margin-top:0;flex:1;" onclick="go('S-esp-link')">Next → Enter IP</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="S-esp-link">
+  <div class="shdr">
+    <button class="sbk" onclick="go('S-esp-setup')">← Back</button>
+    <div class="stpr"><div class="sdot done">✓</div><div class="sline done"></div><div class="sdot done">✓</div><div class="sline done"></div><div class="sdot active">3</div></div>
+    <div class="stitle">Link your ESP32</div><div class="ssub">Step 3 of 3 — connect &amp; verify</div>
+  </div>
+  <div class="sbody">
+    <div class="ic" style="margin-bottom:14px;"><div class="ir" style="margin-bottom:0;"><div class="inum">💡</div><div class="itx">Enter the IP from Arduino Serial Monitor. Your phone must be on the <b>same Wi-Fi</b> as the ESP32. The app will make a real HTTP request to verify.</div></div></div>
+    <div class="fw">
+      <div class="fl">ESP32 IP address</div>
+      <div class="vrow">
+        <div class="cpw" style="flex:1;position:relative;"><span class="cpp">http://</span><input class="aif cpi" type="text" id="esp-ip" placeholder="192.168.1.47" oninput="liveValIP(this)"></div>
+        <button class="vbtn" id="v-btn" onclick="verifyIP()" disabled>Verify</button>
+      </div>
+      <div id="ip-hint" style="font-size:11px;margin-top:6px;font-family:var(--m);"></div>
+      <div class="vres" id="vres"></div>
+    </div>
+    <div class="fw"><div class="fl">Port (default 80)</div><input class="aif" type="number" id="esp-port" value="80" min="1" max="65535"></div>
+    <div id="sensor-blk" style="display:none;">
+      <hr class="dvd">
+      <div class="slbl3">Live sensor readings</div>
+      <div style="font-size:12px;color:var(--t2);margin-bottom:10px;line-height:1.6;">Fetches real data from your ESP32. Values must be within physical sensor ranges to pass.</div>
+      <div class="profcard" style="margin-bottom:10px;">
+        <div class="scrow"><div class="scl"><span style="font-size:16px;">🌱</span> Soil moisture<span class="sval-inline" id="rv-soil"></span></div><span class="spill s-wt" id="chk-soil">Waiting</span></div>
+        <div class="scrow"><div class="scl"><span style="font-size:16px;">🌡️</span> Temperature<span class="sval-inline" id="rv-temp"></span></div><span class="spill s-wt" id="chk-temp">Waiting</span></div>
+        <div class="scrow"><div class="scl"><span style="font-size:16px;">💧</span> Humidity<span class="sval-inline" id="rv-hum"></span></div><span class="spill s-wt" id="chk-hum">Waiting</span></div>
+        <div class="scrow"><div class="scl"><span style="font-size:16px;">☀️</span> Light (LDR)<span class="sval-inline" id="rv-light"></span></div><span class="spill s-wt" id="chk-light">Waiting</span></div>
+        <div class="scrow"><div class="scl"><span style="font-size:16px;">📏</span> Tank level<span class="sval-inline" id="rv-tank"></span></div><span class="spill s-wt" id="chk-tank">Waiting</span></div>
+        <div class="scrow"><div class="scl"><span style="font-size:16px;">💦</span> Pump relay<span class="sval-inline" id="rv-pump"></span></div><span class="spill s-wt" id="chk-pump">Waiting</span></div>
+      </div>
+      <div class="prog-bar" id="chk-prog" style="display:none;"><div class="prog-fill" id="chk-prog-fill" style="width:0%;"></div></div>
+      <button class="cbtn" id="run-chk" onclick="runSensorCheck()" style="justify-content:center;margin-top:8px;">
+        <span id="chk-spin" style="font-size:16px;">🔍</span><span id="chk-btn-txt">Run sensor check</span>
+      </button>
+      <div id="chk-allok" style="display:none;background:var(--gl);border:0.5px solid #C0DD97;border-radius:12px;padding:12px 14px;margin-top:10px;font-size:13px;color:#27500A;line-height:1.7;"></div>
+      <div id="chk-partial" style="display:none;border-radius:12px;padding:12px 14px;margin-top:10px;font-size:13px;line-height:1.7;"></div>
+    </div>
+    <button class="btn" id="fin-btn" style="margin-top:14px;" onclick="finishSetup()" disabled>Finish → Go to dashboard</button>
+    <button class="btn sec" onclick="skipSetup()">Skip sensor check</button>
+  </div>
+</div>
+
+<div class="screen" id="S-blocked">
+  <div style="background:var(--green);padding:20px 20px 28px;text-align:center;">
+    <div style="font-size:40px;margin-bottom:10px;">🔌</div>
+    <div style="font-size:20px;font-weight:600;color:#EAF3DE;margin-bottom:4px;">ESP32 not linked</div>
+    <div style="font-size:13px;color:#9FE1CB;">You must link a real device to use the app</div>
+  </div>
+  <div style="padding:20px;">
+    <div style="background:var(--rl);border:0.5px solid #F7C1C1;border-radius:12px;padding:14px;margin-bottom:16px;font-size:13px;color:#791F1F;line-height:1.6;"><b style="font-weight:600;color:#501313;">App locked</b> — Dashboard, controls and schedules are unavailable until a real ESP32 is connected and verified.</div>
+    <div style="font-size:12px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:10px;">To unlock:</div>
+    <div style="background:var(--bg2);border-radius:14px;border:0.5px solid var(--bdr);padding:16px;margin-bottom:20px;">
+      <div class="bsr"><div class="bsn">1</div><div class="bst">Wire your sensors using the wiring guide.</div></div>
+      <div class="bsr"><div class="bsn">2</div><div class="bst">Flash firmware with your Wi-Fi credentials.</div></div>
+      <div class="bsr"><div class="bsn">3</div><div class="bst">Open Serial Monitor and copy the ESP32 IP address.</div></div>
+      <div class="bsr"><div class="bsn">4</div><div class="bst">Enter the IP, tap Verify — must get a real response.</div></div>
+    </div>
+    <button class="btn" onclick="go('S-esp-setup')">Link my ESP32 now</button>
+    <button class="btn sec" onclick="openSupport()">Need help? Open support</button>
+    <button class="btn sec" style="margin-top:8px;" onclick="doSignOut()">Sign out</button>
+  </div>
+</div>
+
+<div class="screen" id="S-app">
+  <div class="hdr">
+    <div class="htop"><div><div class="htitle" id="app-gname">Smart Garden</div><div class="hsub" id="app-ip">ESP32 · —</div></div><button class="uavbtn" id="uavbtn" onclick="switchTab('profile')">?</button></div>
+    <div class="hbdgs"><span class="bdg b-on">● CONNECTED</span><span class="bdg b-auto">AUTO MODE</span><span class="bdg b-usr" id="ubdg">👤 ...</span></div>
+  </div>
+  <div class="nav">
+    <button class="ntab active" onclick="switchTab('dashboard')">Dashboard</button>
+    <button class="ntab" onclick="switchTab('control')">Control</button>
+    <button class="ntab" onclick="switchTab('schedule')">Schedule</button>
+    <button class="ntab" onclick="switchTab('support')">Support</button>
+    <button class="ntab" onclick="switchTab('profile')">Profile</button>
+  </div>
+  <div class="panel active" id="tab-dashboard">
+    <div class="adec" id="adec"><div class="adtl">AI watering decision</div><div class="adrn" id="adrn">Calculating...</div></div>
+    <div class="tviz"><div class="touter"><div class="twater" id="twater" style="height:65%;"></div></div><div style="flex:1;"><div style="font-size:11px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px;">Water tank</div><div class="tpct" id="tpct">65%</div><div style="font-size:12px;color:var(--t2);" id="tltr">~3.9 L remaining</div></div><div style="text-align:right;"><div style="font-size:11px;color:var(--t2);margin-bottom:6px;">Status</div><span class="chip ch-g" id="tchip">● Good</span></div></div>
+    <div class="strow"><div class="stcard"><div class="stnum" id="stw">7</div><div class="stlbl">Waterings</div></div><div class="stcard"><div class="stnum" id="stml">350ml</div><div class="stlbl">Used today</div></div><div class="stcard"><div class="stnum" id="st-upt">48h</div><div class="stlbl">Uptime</div></div></div>
+    <div class="slbl3">Live sensors</div>
+    <div class="sgrid">
+      <div class="scard"><div class="sico">🌱</div><div class="slbl2">Soil moisture</div><div class="sval" id="v-m">42<span class="sunit">%</span></div><div class="sbar3"><div class="sfill" id="b-m" style="width:42%;background:#639922;"></div></div><div class="sstat" id="s-m"><span class="dot d-a"></span><span style="color:var(--amber);">Needs water</span></div></div>
+      <div class="scard"><div class="sico">🌡️</div><div class="slbl2">Temperature</div><div class="sval" id="v-t">24<span class="sunit">°C</span></div><div class="sbar3"><div class="sfill" id="b-t" style="width:60%;background:#EF9F27;"></div></div><div class="sstat" id="s-t"><span class="dot d-g"></span><span style="color:var(--green);">Optimal</span></div></div>
+      <div class="scard"><div class="sico">💧</div><div class="slbl2">Air humidity</div><div class="sval" id="v-h">58<span class="sunit">%</span></div><div class="sbar3"><div class="sfill" id="b-h" style="width:58%;background:#378ADD;"></div></div><div class="sstat" id="s-h"><span class="dot d-g"></span><span style="color:var(--green);">Good</span></div></div>
+      <div class="scard"><div class="sico">☀️</div><div class="slbl2">Light level</div><div class="sval" id="v-l">720<span class="sunit">lux</span></div><div class="sbar3"><div class="sfill" id="b-l" style="width:72%;background:#EF9F27;"></div></div><div class="sstat" id="s-l"><span class="dot d-g"></span><span style="color:var(--green);">Sunny</span></div></div>
+    </div>
+    <div class="pcard2"><div class="pleft"><div class="pico2 on" id="pump-ico">💧</div><div><div class="plbl2" id="pump-lbl">Pump active</div><div class="psub2" id="pump-sub">Watering for 30 sec</div></div></div><button class="tgl on" id="pump-tgl" onclick="togglePump()"></button></div>
+    <div class="slbl3">Recent alerts</div>
+    <div id="alerts-list">
+      <div class="alrt a-ok"><div class="aico">✓</div><div><div class="atit">Watering complete</div><div class="amsg2">30 sec cycle — approx 300ml delivered</div><div class="atm">Today 09:32 AM</div></div></div>
+      <div class="alrt a-wn"><div class="aico">⚠</div><div><div class="atit">Low tank warning</div><div class="amsg2">Tank at 20% — please refill soon</div><div class="atm">Yesterday 06:15 PM</div></div></div>
+      <div class="alrt a-in"><div class="aico">ℹ</div><div><div class="atit">Auto-skip: bright sunlight</div><div class="amsg2">Watering skipped — light at 1,240 lux</div><div class="atm">Yesterday 02:10 PM</div></div></div>
+    </div>
+    <button class="fab" onclick="updateAll()" title="Refresh sensors">🔄</button>
+  </div>
+  <div class="panel" id="tab-control">
+    <div class="slbl3">Manual pump control</div>
+    <div class="pcard2" style="margin-bottom:14px;"><div class="pleft"><div class="pico2 off" id="ctrl-ico">💧</div><div><div class="plbl2" id="ctrl-lbl">Pump off</div><div class="psub2">Tap toggle to water manually</div></div></div><button class="tgl" id="ctrl-tgl" onclick="toggleCtrl()"></button></div>
+    <button class="cbtn" onclick="qw(5,this)"><span style="font-size:18px;">⚡</span><div><div>Quick water — 5 sec</div><div class="bdesc">~50ml · fast moisture check</div></div></button>
+    <button class="cbtn" onclick="qw(30,this)"><span style="font-size:18px;">💦</span><div><div>Standard water — 30 sec</div><div class="bdesc">~300ml · normal watering cycle</div></div></button>
+    <button class="cbtn" onclick="qw(60,this)"><span style="font-size:18px;">🌊</span><div><div>Deep water — 60 sec</div><div class="bdesc">~600ml · full root saturation</div></div></button>
+    <hr class="dvd">
+    <div class="slbl3">Watering thresholds</div>
+    <div class="thrrow"><div class="thrhdr"><span class="thrn">🌱 Min soil moisture</span><span class="thrv" id="tv1">40%</span></div><input type="range" min="10" max="80" value="40" step="1" oninput="document.getElementById('tv1').textContent=this.value+'%'"></div>
+    <div class="thrrow"><div class="thrhdr"><span class="thrn">💧 Min tank level</span><span class="thrv" id="tv2">15%</span></div><input type="range" min="5" max="50" value="15" step="1" oninput="document.getElementById('tv2').textContent=this.value+'%'"></div>
+    <div class="thrrow"><div class="thrhdr"><span class="thrn">🌡️ Max temperature</span><span class="thrv" id="tv3">35°C</span></div><input type="range" min="20" max="50" value="35" step="1" oninput="document.getElementById('tv3').textContent=this.value+'°C'"></div>
+    <div class="thrrow"><div class="thrhdr"><span class="thrn">☀️ Max light to skip</span><span class="thrv" id="tv4">900lux</span></div><input type="range" min="300" max="2000" value="900" step="50" oninput="document.getElementById('tv4').textContent=this.value+'lux'"></div>
+  </div>
+  <div class="panel" id="tab-schedule">
+    <div class="slbl3">Auto-watering schedule</div>
+    <div style="background:var(--bg2);border-radius:12px;padding:12px 14px;border:0.5px solid var(--bdr);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;"><div><div style="font-size:15px;font-weight:600;font-family:var(--m);color:var(--t);">07:00 AM</div><div style="font-size:12px;color:var(--t2);margin-top:2px;">Morning — Mon to Fri</div></div><button class="tgl on"></button></div>
+    <div style="background:var(--bg2);border-radius:12px;padding:12px 14px;border:0.5px solid var(--bdr);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;"><div><div style="font-size:15px;font-weight:600;font-family:var(--m);color:var(--t);">06:30 PM</div><div style="font-size:12px;color:var(--t2);margin-top:2px;">Evening — Mon, Wed, Fri, Sat, Sun</div></div><button class="tgl on"></button></div>
+    <hr class="dvd">
+    <div class="slbl3">Smart skip rules</div>
+    <div style="background:var(--bg2);border-radius:12px;padding:12px 14px;border:0.5px solid var(--bdr);">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:0.5px solid var(--bdr);"><span style="font-size:13px;font-weight:500;color:var(--t);">Skip if soil moist</span><button class="tgl on"></button></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:0.5px solid var(--bdr);"><span style="font-size:13px;font-weight:500;color:var(--t);">Skip if tank low (&lt;15%)</span><button class="tgl on"></button></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;"><span style="font-size:13px;font-weight:500;color:var(--t);">Skip in bright sunlight</span><button class="tgl on"></button></div>
+    </div>
+  </div>
+  <div class="panel" id="tab-support">
+    <div class="sup-hero"><div style="font-size:32px;margin-bottom:8px;">🌿</div><div class="sup-hero-t">Plant·OS Support</div><div class="sup-hero-s">Ask me anything about your garden system</div></div>
+    <div class="chat-wrap"><div class="chat-msgs" id="chat-msgs-main"></div><div class="qchips" id="qchips-main"></div><div class="chat-bar"><input class="chat-inp" type="text" id="chat-inp-main" placeholder="Describe your issue..." onkeydown="if(event.key==='Enter')doChat('main')"><button class="chat-send" onclick="doChat('main')">Send</button></div></div>
+  </div>
+  <div class="panel" id="tab-profile">
+    <div style="text-align:center;margin-bottom:20px;margin-top:8px;"><div class="profav" id="profav">?</div><div style="font-size:18px;font-weight:600;color:var(--t);" id="prof-name">—</div><div style="font-size:13px;color:var(--t2);margin-top:3px;" id="prof-email">—</div></div>
+    <div class="slbl3">Account</div>
+    <div class="profcard"><div class="prow"><span class="pk">Full name</span><span class="pv" id="pd-name">—</span></div><div class="prow"><span class="pk">Garden name</span><span class="pv" id="pd-garden">—</span></div><div class="prow"><span class="pk">Member since</span><span class="pv" id="pd-since">—</span></div></div>
+    <div class="slbl3">ESP32 device</div>
+    <div class="profcard"><div class="prow"><span class="pk">IP address</span><span class="pv" id="pd-ip">—</span></div><div class="prow"><span class="pk">Port</span><span class="pv" id="pd-port">80</span></div><div class="prow"><span class="pk">Firmware</span><span class="pv">r41</span></div><div class="prow"><span class="pk">Status</span><span class="spill s-ok">● Online</span></div><div class="prow"><span class="pk" style="color:var(--green);cursor:pointer;font-weight:500;" onclick="go('S-esp-link')">Re-link ESP32 →</span></div></div>
+    <div class="slbl3">Preferences</div>
+    <div class="profcard"><div class="prow"><span class="pk">Notifications</span><button class="tgl on"></button></div><div class="prow"><span class="pk">Auto-watering</span><button class="tgl on"></button></div><div class="prow"><span class="pk">Low tank alerts</span><button class="tgl on"></button></div></div>
+    <button class="sobt" onclick="doSignOut()">Sign out</button>
+    <div style="text-align:center;font-size:12px;color:var(--t2);margin-top:14px;font-family:var(--m);">Plant·OS v2.1 · ESP32 r41</div>
+  </div>
+</div>
+
+<div class="screen" id="S-support-sa">
+  <div class="hdr" style="padding-bottom:16px;"><div class="htop"><div><div class="htitle">Support</div><div class="hsub">Plant·OS help assistant</div></div><button style="background:none;border:none;color:#9FE1CB;font-size:13px;cursor:pointer;font-family:var(--f);white-space:nowrap;" onclick="go('S-blocked')">← Back</button></div></div>
+  <div style="padding:14px;">
+    <div class="sup-hero" style="margin-bottom:14px;"><div style="font-size:32px;margin-bottom:8px;">🌿</div><div class="sup-hero-t">How can we help?</div><div class="sup-hero-s">Setup, wiring, firmware, connection issues</div></div>
+    <div class="chat-wrap" style="height:460px;"><div class="chat-msgs" id="chat-msgs-sa"></div><div class="qchips" id="qchips-sa"></div><div class="chat-bar"><input class="chat-inp" type="text" id="chat-inp-sa" placeholder="Describe your issue..." onkeydown="if(event.key==='Enter')doChat('sa')"><button class="chat-send" onclick="doChat('sa')">Send</button></div></div>
+  </div>
+</div>
+</div>
+<script>
+/* ===== CREDENTIALS ===== */
+function djb2(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h)^s.charCodeAt(i);return h>>>0;}
+const AEH=djb2('mohammadghali@garden.com');
+const APH=djb2('mohammadghalilulurayamaha_lulughalimohammad');
+const AMT={name:'Mohammad Ghali',garden:'My Garden',since:'Mar 2026',ip:'192.168.1.47',port:'80'};
+const USERS=[];
+let CU=null,pumpOn=true,ctrlOn=false;
+let moisture=42,temp=24,humidity=58,light=720,tankPct=65,waterings=7,uptimeMin=2880;
+let loopId=null,_tankAlertFired=false;
+const chatInit={};
+
+/* ===== CLOCK ===== */
+function tickClock(){const n=new Date();let h=n.getHours(),m=n.getMinutes();const ap=h>=12?'PM':'AM';h=h%12||12;document.getElementById('clk').textContent=h+':'+String(m).padStart(2,'0')+' '+ap;}
+tickClock();setInterval(tickClock,10000);
+
+/* ===== NAV ===== */
+function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+function openSupport(){if(CU&&CU.ip)switchTab('support');else{go('S-support-sa');initChat('sa');}}
+
+/* ===== DOMAIN CHECK ===== */
+function chkDomain(inp,warnId){
+  const v=inp.value,warn=document.getElementById(warnId),at=v.indexOf('@');
+  if(at>-1&&v.slice(at+1).length>0&&!v.endsWith('@garden.com')){warn.classList.add('show');inp.classList.add('err-field');}
+  else{warn.classList.remove('show');inp.classList.remove('err-field');}
+}
+
+/* ===== AUTH ===== */
+function doSignIn(){
+  const e=document.getElementById('si-e').value.trim().toLowerCase();
+  const p=document.getElementById('si-p').value;
+  const err=document.getElementById('si-err');
+  err.className='errmsg red';
+  if(!e||!p){err.textContent='Please enter your email and password.';err.classList.add('show');return;}
+  if(!e.endsWith('@garden.com')){document.getElementById('si-dw').classList.add('show');document.getElementById('si-e').classList.add('err-field');return;}
+  const eh=djb2(e),ph=djb2(p);
+  let found=null;
+  if(eh===AEH&&ph===APH){found=Object.assign({},AMT,{_admin:true});}
+  else{for(const u of USERS){if(u._eh===eh&&u._ph===ph){found=u;break;}}}
+  if(!found){err.textContent='Incorrect email or password. Please try again.';err.classList.add('show');return;}
+  CU=found;
+  if(!CU.ip){go('S-blocked');return;}
+  loadUser();go('S-app');switchTab('dashboard');startLoop();
+}
+
+function doSignUp(){
+  const n=document.getElementById('su-n').value.trim();
+  const e=document.getElementById('su-e').value.trim().toLowerCase();
+  const p=document.getElementById('su-p').value;
+  const g=document.getElementById('su-g').value.trim();
+  const err=document.getElementById('su-err');err.className='errmsg red';
+  if(!n){err.textContent='Please enter your full name.';err.classList.add('show');return;}
+  if(!e.endsWith('@garden.com')){document.getElementById('su-dw').classList.add('show');return;}
+  if(p.length<8){err.textContent='Password must be at least 8 characters.';err.classList.add('show');return;}
+  if(!g){err.textContent='Please enter a garden name.';err.classList.add('show');return;}
+  const eh=djb2(e),ph=djb2(p);
+  if(eh===AEH||USERS.find(u=>u._eh===eh)){err.textContent='An account with this email already exists.';err.classList.add('show');return;}
+  CU={_eh:eh,_ph:ph,name:n,garden:g,since:'Mar 2026',ip:'',port:'80'};USERS.push(CU);go('S-esp-setup');
+}
+
+function doReset(){
+  const e=document.getElementById('fg-e').value.trim().toLowerCase();
+  if(!e)return;
+  if(!e.endsWith('@garden.com')){document.getElementById('fg-dw').classList.add('show');return;}
+  document.getElementById('rst-ok').style.display='block';setTimeout(()=>go('S-signin'),2500);
+}
+
+function doSignOut(){
+  if(!confirm('Sign out of Plant·OS?'))return;
+  CU=null;clearInterval(loopId);loopId=null;
+  document.getElementById('si-e').value='';document.getElementById('si-p').value='';
+  document.getElementById('si-err').className='errmsg red';go('S-signin');
+}
+
+function chkStr(val){
+  const f=document.getElementById('strf'),l=document.getElementById('strl');
+  if(!val.length){f.style.width='0%';l.textContent='Enter a password';l.style.color='var(--t2)';return;}
+  let s=0;if(val.length>=8)s++;if(/[A-Z]/.test(val))s++;if(/[0-9]/.test(val))s++;if(/[^a-zA-Z0-9]/.test(val))s++;
+  const c=['#E24B4A','#EF9F27','#639922','#0F6E56'],lb=['Weak','Fair','Strong','Very strong'];
+  f.style.width=(s/4*100)+'%';f.style.background=c[s-1]||'#E24B4A';l.textContent=lb[s-1]||'Too short';l.style.color=c[s-1]||'#E24B4A';
+}
+
+function showSub(n){
+  ['wiring','wifi','flash'].forEach(t=>{
+    document.getElementById('sub-'+t).style.display=t===n?'block':'none';
+    document.getElementById('tab-'+t+'-btn').classList.toggle('active',t===n);
+  });
+}
+
+/* ===== IP VALIDATION — strict RFC 1918 only ===== */
+function validateIP(ip){
+  if(!ip)return{ok:false,msg:''};
+  const trimmed=ip.trim();
+  if(!/^\d+\.\d+\.\d+\.\d+$/.test(trimmed))
+    return{ok:false,msg:'Must be four numbers separated by dots — e.g. 192.168.1.47'};
+  const parts=trimmed.split('.');
+  if(parts.some(o=>o.length>1&&o[0]==='0'))
+    return{ok:false,msg:'No leading zeros allowed — use 1, not 01 or 001'};
+  const p=parts.map(Number);
+  if(p.some(n=>isNaN(n)||n<0||n>255))
+    return{ok:false,msg:'Each number must be 0–255'};
+  const[a,b,,d]=p;
+  const priv=(a===10)||(a===172&&b>=16&&b<=31)||(a===192&&b===168);
+  if(!priv)
+    return{ok:false,msg:'Must be a private/local IP — 192.168.x.x, 10.x.x.x, or 172.16–31.x.x. Public IPs like '+trimmed+' are not reachable from within your home network.'};
+  if(d===0)return{ok:false,msg:'Last number cannot be 0 — that is the network address, not a device'};
+  if(d===255)return{ok:false,msg:'Last number cannot be 255 — that is the broadcast address, not a device'};
+  return{ok:true};
+}
+
+function liveValIP(inp){
+  const ip=inp.value.trim();
+  const hint=document.getElementById('ip-hint');
+  const vbtn=document.getElementById('v-btn');
+  const res=document.getElementById('vres');
+  res.className='vres';
+  document.getElementById('sensor-blk').style.display='none';
+  document.getElementById('fin-btn').disabled=true;
+  resetSensorUI();
+  if(!ip){hint.textContent='';vbtn.disabled=true;return;}
+  const r=validateIP(ip);
+  if(!r.ok){hint.style.color='var(--red)';hint.textContent='✗ '+r.msg;vbtn.disabled=true;}
+  else{hint.style.color='var(--green)';hint.textContent='✓ Valid private IP format — tap Verify to test the real connection';vbtn.disabled=false;}
+}
+
+/* ===== REAL ESP32 RESPONSE VALIDATOR ===== */
+function isRealESP32(data){
+  if(!data||typeof data!=='object')return{ok:false,reason:'Response is not a JSON object'};
+  const fields=['moisture','temp','humidity','light','tankPct','pumpOn'];
+  for(const f of fields){
+    if(data[f]===undefined||data[f]===null)return{ok:false,reason:'Missing required field: "'+f+'"'};
+  }
+  if(typeof data.moisture!=='number'||data.moisture<0||data.moisture>100)
+    return{ok:false,reason:'"moisture" must be a number 0–100, got: '+JSON.stringify(data.moisture)};
+  if(typeof data.temp!=='number'||data.temp<-10||data.temp>85)
+    return{ok:false,reason:'"temp" must be a number -10 to 85, got: '+JSON.stringify(data.temp)};
+  if(typeof data.humidity!=='number'||data.humidity<0||data.humidity>100)
+    return{ok:false,reason:'"humidity" must be a number 0–100, got: '+JSON.stringify(data.humidity)};
+  if(typeof data.light!=='number'||data.light<0||data.light>5000)
+    return{ok:false,reason:'"light" must be a number 0–5000, got: '+JSON.stringify(data.light)};
+  if(typeof data.tankPct!=='number'||data.tankPct<0||data.tankPct>100)
+    return{ok:false,reason:'"tankPct" must be a number 0–100, got: '+JSON.stringify(data.tankPct)};
+  if(typeof data.pumpOn!=='boolean')
+    return{ok:false,reason:'"pumpOn" must be true or false, got: '+JSON.stringify(data.pumpOn)};
+  return{ok:true};
+}
+
+/* ===== VERIFY IP — real fetch, strictly validates response ===== */
+function verifyIP(){
+  const ip=document.getElementById('esp-ip').value.trim();
+  const port=document.getElementById('esp-port').value.trim()||'80';
+  const res=document.getElementById('vres');
+  const btn=document.getElementById('v-btn');
+  const r=validateIP(ip);
+  if(!r.ok){res.className='vres fail';res.innerHTML='✗ '+r.msg;return;}
+  const portNum=parseInt(port);
+  if(isNaN(portNum)||portNum<1||portNum>65535){res.className='vres fail';res.textContent='✗ Port must be between 1 and 65535';return;}
+
+  const t0=Date.now();
+  res.className='vres pinging';
+  res.innerHTML='<span class="spinning">⟳</span> Sending HTTP GET to http://'+ip+':'+port+'/sensors — waiting for a real response from your ESP32...';
+  btn.disabled=true;
+  document.getElementById('sensor-blk').style.display='none';
+  document.getElementById('fin-btn').disabled=true;
+  resetSensorUI();
+
+  const ctrl=new AbortController();
+  const hardTimeout=setTimeout(()=>ctrl.abort(),8000);
+
+  fetch('http://'+ip+':'+port+'/sensors',{
+    signal:ctrl.signal,
+    mode:'cors',
+    cache:'no-store',
+    headers:{'Accept':'application/json'}
+  })
+  .then(resp=>{
+    clearTimeout(hardTimeout);
+    if(!resp.ok)throw new Error('HTTP '+resp.status+' '+resp.statusText+' — server returned an error, not sensor data');
+    const ct=resp.headers.get('content-type')||'';
+    if(ct&&!ct.includes('json')&&!ct.includes('text'))
+      throw new Error('Unexpected content-type "'+ct+'" — not an ESP32 sensor endpoint');
+    return resp.json();
+  })
+  .then(data=>{
+    btn.disabled=false;
+    const ms=Date.now()-t0;
+    const check=isRealESP32(data);
+    if(!check.ok){
+      res.className='vres warn';
+      res.innerHTML='⚠ <b>Got a response but it is not valid ESP32 sensor data.</b><br>'
+        +'Problem: '+check.reason+'<br><br>'
+        +'Make sure Plant·OS firmware v2.1+ is flashed and the <span style="font-family:var(--m);font-size:11px;">/sensors</span> endpoint returns all 6 fields.';
+      return;
+    }
+    res.className='vres ok';
+    res.innerHTML='✓ <b style="font-weight:600;">ESP32 verified!</b> Real response in '+ms+'ms<br>'
+      +'<span style="font-family:var(--m);font-size:11px;color:#3B6D11;">'
+      +'moisture:'+Math.round(data.moisture)+'% · temp:'+data.temp.toFixed(1)+'°C · hum:'+Math.round(data.humidity)+'% · tank:'+Math.round(data.tankPct)+'%'
+      +'</span>';
+    if(CU){CU.ip=ip;CU.port=port;}
+    window._espLive=data;
+    document.getElementById('sensor-blk').style.display='block';
+    document.getElementById('fin-btn').disabled=false;
+  })
+  .catch(err=>{
+    clearTimeout(hardTimeout);
+    btn.disabled=false;
+    const e=err.message||'';
+    let msg;
+    if(err.name==='AbortError'||e.toLowerCase().includes('abort')){
+      msg='<b>Connection timed out after 8 seconds.</b><br><br>'
+        +'No device at <span style="font-family:var(--m);">'+ip+'</span> responded.<br><br>'
+        +'Check:<br>'
+        +'• Is your phone on the <b>same Wi-Fi router</b> as the ESP32?<br>'
+        +'• Is the ESP32 <b>powered on</b>? (LED should be solid)<br>'
+        +'• Does the IP <b>exactly match</b> what Serial Monitor printed?<br>'
+        +'• Try opening <span style="font-family:var(--m);">http://'+ip+'/sensors</span> in your phone browser';
+    } else if(e.toLowerCase().includes('cors')){
+      msg='<b>CORS error — ESP32 responded but the browser blocked it.</b><br><br>'
+        +'Fix in firmware <span style="font-family:var(--m);font-size:11px;">setup()</span>:<br>'
+        +'<span style="font-family:var(--m);font-size:11px;background:var(--bg2);padding:3px 8px;border-radius:6px;display:inline-block;margin-top:4px;">server.enableCORS(true);</span><br>'
+        +'Then re-upload the firmware.';
+    } else if(e.toLowerCase().includes('failed to fetch')||e.toLowerCase().includes('network')||e.toLowerCase().includes('refused')){
+      msg='<b>Connection refused — nothing responded at '+ip+'.</b><br><br>'
+        +'• No device was found at this IP on your network<br>'
+        +'• Your phone may be on a <b>different Wi-Fi network</b> from the ESP32<br>'
+        +'• The IP may have changed — re-check Serial Monitor';
+    } else if(e.toLowerCase().includes('json')){
+      msg='<b>Connected but received non-JSON response.</b><br>'
+        +'The device is reachable but the <span style="font-family:var(--m);font-size:11px;">/sensors</span> endpoint is missing or broken.<br>'
+        +'Make sure the correct firmware is flashed.';
+    } else {
+      msg='<b>Error: </b>'+e+'<br><br>Make sure the ESP32 is powered on and your phone is on the same Wi-Fi.';
+    }
+    res.className='vres fail';
+    res.innerHTML='✗ '+msg;
+  });
+}
+
+/* ===== SENSOR CHECK — real fetch, strict per-sensor validation ===== */
+function resetSensorUI(){
+  ['soil','temp','hum','light','tank','pump'].forEach(id=>{
+    const el=document.getElementById('chk-'+id);if(el){el.className='spill s-wt';el.textContent='Waiting';}
+    const rv=document.getElementById('rv-'+id);if(rv){rv.textContent='';rv.style.color='';}
+  });
+  const a=document.getElementById('chk-allok');if(a)a.style.display='none';
+  const p=document.getElementById('chk-partial');if(p)p.style.display='none';
+}
+
+function runSensorCheck(){
+  const ip=CU&&CU.ip?CU.ip:document.getElementById('esp-ip').value.trim();
+  const port=CU&&CU.port?CU.port:(document.getElementById('esp-port').value.trim()||'80');
+  const btn=document.getElementById('run-chk');
+  const spin=document.getElementById('chk-spin');
+  const btntxt=document.getElementById('chk-btn-txt');
+  const prog=document.getElementById('chk-prog');
+  const pf=document.getElementById('chk-prog-fill');
+
+  if(!ip||!validateIP(ip).ok){
+    const p=document.getElementById('chk-partial');
+    p.style.cssText='background:var(--rl);border:0.5px solid #F7C1C1;color:#791F1F;border-radius:12px;padding:12px 14px;display:block;font-size:13px;margin-top:10px;';
+    p.textContent='No valid IP. Please verify your connection first.';
+    return;
+  }
+
+  btn.disabled=true;spin.classList.add('spinning');
+  btntxt.textContent='Fetching live data from ESP32...';
+  prog.style.display='block';pf.style.width='5%';
+  resetSensorUI();
+
+  const SENSORS=[
+    {key:'soil', field:'moisture',unit:'%',   label:'Soil moisture',min:0,  max:100, bool:false},
+    {key:'temp', field:'temp',    unit:'°C',  label:'Temperature', min:-10, max:85,  bool:false},
+    {key:'hum',  field:'humidity',unit:'%',   label:'Humidity',    min:0,   max:100, bool:false},
+    {key:'light',field:'light',   unit:' lux',label:'Light (LDR)', min:0,   max:5000,bool:false},
+    {key:'tank', field:'tankPct', unit:'%',   label:'Tank level',  min:0,   max:100, bool:false},
+    {key:'pump', field:'pumpOn',  unit:'',    label:'Pump relay',  min:null,max:null,bool:true},
+  ];
+
+  SENSORS.forEach(s=>{
+    document.getElementById('chk-'+s.key).className='spill s-chk';
+    document.getElementById('chk-'+s.key).textContent='Reading...';
+  });
+
+  const ctrl=new AbortController();
+  const hardTimeout=setTimeout(()=>ctrl.abort(),8000);
+
+  fetch('http://'+ip+':'+port+'/sensors',{
+    signal:ctrl.signal,mode:'cors',cache:'no-store',headers:{'Accept':'application/json'}
+  })
+  .then(resp=>{
+    clearTimeout(hardTimeout);
+    if(!resp.ok)throw new Error('HTTP '+resp.status+' '+resp.statusText);
+    return resp.json();
+  })
+  .then(data=>{
+    pf.style.width='40%';
+    const check=isRealESP32(data);
+    if(!check.ok){
+      SENSORS.forEach(s=>{
+        document.getElementById('chk-'+s.key).className='spill s-err';
+        document.getElementById('chk-'+s.key).textContent='✗ Invalid';
+      });
+      pf.style.width='100%';setTimeout(()=>prog.style.display='none',500);
+      spin.classList.remove('spinning');btn.disabled=false;btntxt.textContent='Retry sensor check';
+      const p=document.getElementById('chk-partial');
+      p.style.cssText='background:var(--rl);border:0.5px solid #F7C1C1;color:#791F1F;border-radius:12px;padding:12px 14px;margin-top:10px;display:block;font-size:13px;line-height:1.7;';
+      p.innerHTML='<b style="font-weight:600;color:#501313;">Invalid ESP32 response.</b><br>'+check.reason+'<br>Flash Plant·OS firmware v2.1+ to fix this.';
+      return;
+    }
+    let passed=0,failed=[];
+    SENSORS.forEach((s,i)=>{
+      setTimeout(()=>{
+        pf.style.width=Math.round(40+(i+1)/SENSORS.length*55)+'%';
+        const el=document.getElementById('chk-'+s.key);
+        const rv=document.getElementById('rv-'+s.key);
+        const val=data[s.field];
+        if(s.bool){
+          el.className='spill s-ok';
+          el.textContent='✓ '+(val?'ON':'OFF');
+          rv.textContent='Relay '+(val?'energised':'idle');
+          passed++;
+        } else if(val<s.min||val>s.max){
+          el.className='spill s-err';
+          el.textContent='✗ Out of range';
+          rv.style.color='var(--red)';
+          rv.textContent=val+s.unit+' (valid: '+s.min+'–'+s.max+')';
+          failed.push(s.label+' ('+val+s.unit+')');
+        } else {
+          el.className='spill s-ok';
+          el.textContent='✓ '+val+s.unit;
+          passed++;
+          if(s.field==='moisture')moisture=val;
+          if(s.field==='temp')temp=val;
+          if(s.field==='humidity')humidity=val;
+          if(s.field==='light')light=val;
+          if(s.field==='tankPct')tankPct=val;
+        }
+        if(i===SENSORS.length-1){
+          setTimeout(()=>{
+            pf.style.width='100%';
+            spin.classList.remove('spinning');btn.disabled=false;btntxt.textContent='Re-run sensor check';
+            setTimeout(()=>prog.style.display='none',600);
+            if(failed.length===0){
+              const a=document.getElementById('chk-allok');
+              a.style.display='block';
+              a.innerHTML='<b style="font-weight:600;color:#173404;">All 6 sensors verified with real data!</b><br>'
+                +'<span style="font-family:var(--m);font-size:11px;">'
+                +'Moisture: '+Math.round(data.moisture)+'% · Temp: '+data.temp.toFixed(1)+'°C · '
+                +'Humidity: '+Math.round(data.humidity)+'% · Tank: '+Math.round(data.tankPct)+'%'
+                +'</span>';
+              document.getElementById('fin-btn').disabled=false;
+            } else if(passed>=4){
+              const p=document.getElementById('chk-partial');
+              p.style.cssText='background:var(--al);border:0.5px solid #FAC775;color:#633806;border-radius:12px;padding:12px 14px;margin-top:10px;display:block;font-size:13px;line-height:1.7;';
+              p.innerHTML='<b style="font-weight:600;color:#854F0B;">'+passed+'/6 sensors OK.</b><br>Issues: '+failed.join(', ')+'.<br>Check wiring on failing sensors before using the app.';
+              document.getElementById('fin-btn').disabled=false;
+            } else {
+              const p=document.getElementById('chk-partial');
+              p.style.cssText='background:var(--rl);border:0.5px solid #F7C1C1;color:#791F1F;border-radius:12px;padding:12px 14px;margin-top:10px;display:block;font-size:13px;line-height:1.7;';
+              p.innerHTML='<b style="font-weight:600;color:#501313;">Only '+passed+'/6 sensors working.</b><br>Failed: '+failed.join(', ')+'.<br>Fix wiring before continuing — sensor data will be unreliable.';
+              document.getElementById('fin-btn').disabled=false;
+            }
+          },200);
+        }
+      },i*260);
+    });
+  })
+  .catch(err=>{
+    clearTimeout(hardTimeout);
+    prog.style.display='none';
+    spin.classList.remove('spinning');btn.disabled=false;btntxt.textContent='Retry sensor check';
+    ['soil','temp','hum','light','tank','pump'].forEach(id=>{
+      document.getElementById('chk-'+id).className='spill s-err';
+      document.getElementById('chk-'+id).textContent='✗ No response';
+    });
+    const p=document.getElementById('chk-partial');
+    p.style.cssText='background:var(--rl);border:0.5px solid #F7C1C1;color:#791F1F;border-radius:12px;padding:12px 14px;margin-top:10px;display:block;font-size:13px;line-height:1.7;';
+    const e=err.message||'';
+    const msg=err.name==='AbortError'||e.includes('abort')
+      ?'Timed out — no response after 8 seconds. Is the ESP32 still powered on?'
+      :(e.toLowerCase().includes('cors')?'CORS error. Add server.enableCORS(true); to firmware setup() and re-upload.'
+      :'Connection lost. Re-verify the IP address and try again.');
+    p.innerHTML='<b style="font-weight:600;color:#501313;">Sensor check failed.</b><br>'+msg;
+  });
+}
+
+/* ===== SKIP — requires verified IP ===== */
+function skipSetup(){
+  if(CU&&CU.ip){finishSetup();return;}
+  const res=document.getElementById('vres');
+  if(!res||!res.classList.contains('ok')){
+    res.className='vres fail';
+    res.innerHTML='✗ <b>Please verify your IP address first.</b><br>Tap Verify — a real connection to the ESP32 is required. Skipping the sensor check is fine, but not the connection itself.';
+    return;
+  }
+  finishSetup();
+}
+
+function finishSetup(){
+  if(!CU||!CU.ip){go('S-blocked');return;}
+  loadUser();go('S-app');switchTab('dashboard');startLoop();initChat('main');
+}
+
+function loadUser(){
+  if(!CU)return;
+  const ini=CU.name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+  ['uavbtn','profav'].forEach(id=>{const el=document.getElementById(id);if(el)el.textContent=ini;});
+  document.getElementById('ubdg').textContent='👤 '+CU.name.split(' ')[0];
+  document.getElementById('prof-name').textContent=CU.name;
+  document.getElementById('prof-email').textContent='••••@garden.com';
+  document.getElementById('pd-name').textContent=CU.name;
+  document.getElementById('pd-garden').textContent=CU.garden;
+  document.getElementById('pd-since').textContent=CU.since;
+  document.getElementById('pd-ip').textContent=CU.ip||'Not linked';
+  document.getElementById('pd-port').textContent=CU.port||'80';
+  document.getElementById('app-gname').textContent=CU.garden||'Smart Garden';
+  document.getElementById('app-ip').textContent='ESP32 · '+(CU.ip||'not linked');
+}
+
+function switchTab(name){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.ntab').forEach(t=>t.classList.remove('active'));
+  const p=document.getElementById('tab-'+name);if(p)p.classList.add('active');
+  const map={dashboard:0,control:1,schedule:2,support:3,profile:4};
+  const tabs=document.querySelectorAll('.ntab');
+  if(map[name]!==undefined&&tabs[map[name]])tabs[map[name]].classList.add('active');
+  if(name==='support')initChat('main');
+}
+
+/* ===== SENSOR SIMULATION — realistic time-of-day ===== */
+function getThresh(id,fb){const el=document.getElementById(id);if(!el)return fb;const v=parseInt(el.textContent);return isNaN(v)?fb:v;}
+
+function getSt(type,val){
+  if(type==='m'){if(val<30)return['d-r','var(--red)','Critical'];if(val<50)return['d-a','var(--amber)','Needs water'];if(val<80)return['d-g','var(--green)','Good'];return['d-g','var(--blue)','Saturated'];}
+  if(type==='t'){if(val<15)return['d-g','var(--blue)','Cold'];if(val<=30)return['d-g','var(--green)','Optimal'];return['d-r','var(--red)','Too hot'];}
+  if(type==='h'){if(val<30)return['d-a','var(--amber)','Dry'];if(val<=70)return['d-g','var(--green)','Good'];return['d-g','var(--blue)','Humid'];}
+  if(type==='l'){if(val<50)return['d-a','var(--amber)','Dark'];if(val<200)return['d-a','var(--amber)','Low light'];if(val<800)return['d-g','var(--green)','Sunny'];return['d-a','var(--amber)','Very bright'];}
+}
+
+function updS(vid,val,bid,bc,mx,sid,type){
+  const e=document.getElementById(vid);if(e)e.childNodes[0].textContent=val;
+  const b=document.getElementById(bid);if(b){b.style.width=Math.min(100,Math.round(val/mx*100))+'%';b.style.background=bc;}
+  const s=document.getElementById(sid);if(s){const[dc,c,l]=getSt(type,val);s.innerHTML='<span class="dot '+dc+'"></span><span style="color:'+c+';">'+l+'</span>';}
+}
+
+function updAD(){
+  const el=document.getElementById('adec'),r=document.getElementById('adrn');if(!el||!r)return;
+  const thM=getThresh('tv1',40),thTk=getThresh('tv2',15),thT=getThresh('tv3',35),thL=getThresh('tv4',900);
+  const will=moisture<thM&&tankPct>=thTk&&temp<=thT&&light<=thL;
+  if(will){el.className='adec';r.className='adrn';r.textContent='Soil at '+Math.round(moisture)+'% · tank '+Math.round(tankPct)+'% · conditions met → Watering now';}
+  else{el.className='adec blk';r.className='adrn blk';const s=[];if(moisture>=thM)s.push('soil OK ('+Math.round(moisture)+'%)');if(tankPct<thTk)s.push('tank low ('+Math.round(tankPct)+'%)');if(temp>thT)s.push('too hot ('+Math.round(temp)+'°C)');if(light>thL)s.push('too bright ('+Math.round(light)+' lux)');r.textContent='Skipping → '+s.join(' · ');}
+}
+
+function updTank(p){
+  const tw=document.getElementById('twater');if(tw)tw.style.height=p+'%';
+  const tp=document.getElementById('tpct');if(tp)tp.textContent=p+'%';
+  const tl=document.getElementById('tltr');if(tl)tl.textContent='~'+(p/100*6).toFixed(1)+' L remaining';
+  const chip=document.getElementById('tchip');
+  if(chip){if(p<15){chip.className='chip ch-r';chip.textContent='● Critical';}else if(p<30){chip.className='chip ch-a';chip.textContent='● Low';}else{chip.className='chip ch-g';chip.textContent='● Good';}}
+}
+
+function addAlert(type,title,msg){
+  const list=document.getElementById('alerts-list');if(!list)return;
+  const n=new Date(),tm=(n.getHours()%12||12)+':'+(String(n.getMinutes()).padStart(2,'0'))+(n.getHours()>=12?' PM':' AM');
+  const cls=type==='warn'?'a-wn':type==='ok'?'a-ok':'a-in';
+  const ico=type==='warn'?'⚠':type==='ok'?'✓':'ℹ';
+  const d=document.createElement('div');d.className='alrt '+cls+' fadein';
+  d.innerHTML='<div class="aico">'+ico+'</div><div><div class="atit">'+title+'</div><div class="amsg2">'+msg+'</div><div class="atm">'+tm+'</div></div>';
+  list.insertBefore(d,list.firstChild);
+  while(list.children.length>5)list.removeChild(list.lastChild);
+}
+
+function updateAll(){
+  const hr=new Date().getHours();
+  const tempBase=20+10*Math.sin(Math.PI*(hr-6)/12);
+  temp=Math.max(16,Math.min(45,tempBase+(Math.random()-0.5)*1.2));
+  humidity=Math.max(20,Math.min(98,(75-temp*0.6)+(Math.random()-0.5)*3));
+  let lightBase=0;
+  if(hr>=6&&hr<20)lightBase=1200*Math.sin(Math.PI*(hr-6)/14);
+  light=Math.max(0,Math.min(1800,lightBase+(Math.random()-0.5)*80+(Math.random()<0.05?-350:0)));
+  const dryRate=temp>30?0.06:0.03;
+  moisture=Math.max(10,Math.min(100,moisture-(pumpOn?-0.8:dryRate)+(Math.random()-0.5)*0.4));
+  tankPct=Math.max(0,Math.min(100,tankPct-(pumpOn?0.45:0.01)));
+  uptimeMin++;
+  const mv=Math.round(moisture),tv=Math.round(temp),hv=Math.round(humidity),lv=Math.round(light),tk=Math.round(tankPct);
+  updS('v-m',mv,'b-m','#639922',100,'s-m','m');
+  updS('v-t',tv,'b-t','#EF9F27',50,'s-t','t');
+  updS('v-h',hv,'b-h','#378ADD',100,'s-h','h');
+  updS('v-l',lv,'b-l','#EF9F27',2000,'s-l','l');
+  updTank(tk);updAD();
+  const uh=Math.floor(uptimeMin/60),um=uptimeMin%60;
+  const upt=document.getElementById('st-upt');if(upt)upt.textContent=uh>0?uh+'h'+(um>0?' '+um+'m':''):um+'m';
+  if(tk<15&&!_tankAlertFired){_tankAlertFired=true;addAlert('warn','Tank critically low','Tank at '+tk+'% — refill immediately');}
+  if(tk>=20)_tankAlertFired=false;
+  if(tk<=0&&pumpOn){pumpOn=false;const el=document.getElementById('pump-tgl');if(el)el.className='tgl';const ic=document.getElementById('pump-ico');if(ic)ic.className='pico2 off';const lb=document.getElementById('pump-lbl');if(lb)lb.textContent='Pump stopped';const sb=document.getElementById('pump-sub');if(sb)sb.textContent='Tank empty — refill required';addAlert('warn','Pump auto-stopped','Tank at 0% — pump disabled to prevent damage');}
+}
+
+function startLoop(){if(loopId)clearInterval(loopId);updateAll();loopId=setInterval(updateAll,5000);}
+
+function togglePump(){
+  pumpOn=!pumpOn;
+  document.getElementById('pump-tgl').className='tgl'+(pumpOn?' on':'');
+  document.getElementById('pump-ico').className='pico2 '+(pumpOn?'on':'off');
+  document.getElementById('pump-lbl').textContent=pumpOn?'Pump active':'Pump idle';
+  document.getElementById('pump-sub').textContent=pumpOn?'Watering for 30 sec':'Waiting for conditions';
+  if(pumpOn){waterings++;document.getElementById('stw').textContent=waterings;document.getElementById('stml').textContent=(waterings*50)+'ml';addAlert('ok','Pump started','Manual 30 sec cycle — ~300ml');}
+  else addAlert('ok','Pump stopped','Watering ended manually');
+}
+
+function toggleCtrl(){
+  ctrlOn=!ctrlOn;
+  document.getElementById('ctrl-tgl').className='tgl'+(ctrlOn?' on':'');
+  document.getElementById('ctrl-ico').style.background=ctrlOn?'var(--tl)':'var(--grl)';
+  document.getElementById('ctrl-lbl').textContent=ctrlOn?'Pump on (manual)':'Pump off';
+  pumpOn=ctrlOn;
+}
+
+function qw(secs,btn){
+  const d=btn.querySelector('div>div:first-child');const orig=d.textContent;const ml=secs*10;
+  d.textContent='💧 Watering '+secs+'s (~'+ml+'ml)...';btn.style.background='var(--tl)';pumpOn=true;
+  setTimeout(()=>{
+    pumpOn=false;d.textContent=orig;btn.style.background='';
+    waterings++;document.getElementById('stw').textContent=waterings;
+    document.getElementById('stml').textContent=(waterings*50)+'ml';
+    tankPct=Math.max(0,tankPct-(secs*0.08));
+    addAlert('ok','Watering complete',secs+'s cycle — approx '+ml+'ml delivered');
+  },Math.min(secs*200,4000));
+}
+
+/* ===== SUPPORT CHATBOT ===== */
+const KB=[
+  {k:['esp32','not connecting','cant connect','connection failed','no connection','wont connect'],a:"The Verify button makes a real HTTP request to your ESP32. If it fails:\n\n1. Phone and ESP32 must be on the exact same Wi-Fi router\n2. Check the IP exactly matches Serial Monitor output\n3. ESP32 must be powered on (LED should be solid)\n4. Try opening http://[your-ip]/sensors in your phone browser\n5. Port 80 must not be blocked by your router firewall"},
+  {k:['ip','ip address','find ip','where ip','what is my ip'],a:"Find your ESP32 IP:\n1. Connect ESP32 via USB\n2. Arduino IDE → Tools → Serial Monitor\n3. Baud rate: 115200\n4. Press EN/RST button on the ESP32\n5. After Wi-Fi connects, the IP prints automatically\n\nValid IPs: 192.168.x.x, 10.x.x.x, 172.16–31.x.x\nPublic IPs (like 8.8.8.8) are automatically rejected."},
+  {k:['cors','cors error','failed to fetch','network error'],a:"CORS error = ESP32 responded but browser blocked it.\n\nFix — add to firmware setup():\n  server.enableCORS(true);\n  server.enablePathNotFound(true);\n\nThen re-upload. Both lines are needed."},
+  {k:['sensor','no reading','dht','soil','ldr','ultrasonic','not reading'],a:"Sensor fix:\n• DHT22: Add 10kΩ pull-up from data pin to 3.3V. Missing resistor = no reading.\n• Soil: AO must go to GPIO 34 (analog only). Probes must be in soil.\n• LDR: Voltage divider required — 10kΩ from signal to GND.\n• HC-SR04: Must use 5V power. ECHO pin needs level shifter (5V→3.3V)."},
+  {k:['pump','not working','pump not','no water','relay'],a:"Pump fix:\n1. Relay IN → GPIO 26\n2. Relay VCC → 5V (NOT 3.3V)\n3. Pump connected to relay NO terminal\n4. Test: Control tab → Quick water 5 sec\n5. Relay clicks but no water → pump's own power supply"},
+  {k:['wifi','wi-fi','ssid','credentials'],a:"Wi-Fi fix:\n1. Open firmware .ino in Arduino IDE\n2. Edit SSID = \"YourNetwork\"; PASSWORD = \"YourPass\";\n3. Case-sensitive — exact match\n4. Re-upload and check Serial Monitor"},
+  {k:['flash','upload','arduino','firmware'],a:"Flash steps:\n1. Arduino IDE 2.x\n2. Board Manager: esp32 by Espressif\n3. Libraries: DHT sensor library + ArduinoJson\n4. Board: ESP32 Dev Module + correct COM port\n5. Click Upload → Serial Monitor 115200 → copy IP"},
+  {k:['locked','blocked','cant use','unlock'],a:"The app only unlocks after a real verified ESP32 connection.\n\nSteps:\n1. Link my ESP32\n2. Wire sensors\n3. Flash firmware\n4. Copy IP from Serial Monitor\n5. Enter IP → Verify (real connection required)"},
+  {k:['garden.com','gmail','email','domain'],a:"Only @garden.com emails are supported.\nValid: yourname@garden.com\nInvalid: name@gmail.com\n\nAll email fields auto-convert to lowercase. The app will warn you immediately if you try a non-@garden.com address."},
+  {k:['hello','hi','hey','help','start','problem'],a:"Hi! I'm your Plant·OS support assistant 🌿\n\nThe Verify button and sensor check both make real HTTP connections — no fake passes.\n\nI can help with:\n• ESP32 not connecting\n• IP address issues\n• CORS errors\n• Sensor wiring\n• Firmware flashing\n• Pump not working\n\nWhat's your problem?"},
+];
+const QUICK=['ESP32 not connecting','How to find my IP','CORS error fix','Sensor not working','Flash firmware'];
+
+function initChat(key){
+  if(chatInit[key])return;chatInit[key]=true;
+  addBot(key,"👋 Hi! I'm your Plant·OS support assistant.\n\nThe app only unlocks with a real verified ESP32 — no fake connections are accepted.\n\nWhat can I help you with?");
+  const chips=document.getElementById('qchips-'+key);if(!chips)return;chips.innerHTML='';
+  QUICK.forEach(q=>{const c=document.createElement('span');c.className='qchip';c.textContent=q;c.onclick=()=>{document.getElementById('chat-inp-'+key).value=q;doChat(key);};chips.appendChild(c);});
+}
+
+function addBot(key,text){
+  const msgs=document.getElementById('chat-msgs-'+key);if(!msgs)return;
+  const d=document.createElement('div');d.className='cmsg cbot fadein';d.innerHTML=text.replace(/\n/g,'<br>');
+  const n=new Date(),t=document.createElement('div');t.className='ctm';t.textContent=(n.getHours()%12||12)+':'+(String(n.getMinutes()).padStart(2,'0'))+(n.getHours()>=12?' PM':' AM');
+  d.appendChild(t);msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;
+}
+
+function addUser(key,text){
+  const msgs=document.getElementById('chat-msgs-'+key);if(!msgs)return;
+  const d=document.createElement('div');d.className='cmsg cuser fadein';d.textContent=text;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;
+}
+
+function getReply(msg){
+  const m=msg.toLowerCase();
+  for(const e of KB){if(e.k.some(k=>m.includes(k)))return e.a;}
+  return "Could you describe the problem more?\n\nI can help with:\n• ESP32 connection & IP\n• CORS errors\n• Sensor wiring\n• Firmware\n• Pump issues\n• App locked";
+}
+
+function doChat(key){
+  const inp=document.getElementById('chat-inp-'+key);const msg=inp.value.trim();if(!msg)return;
+  inp.value='';document.getElementById('qchips-'+key).innerHTML='';addUser(key,msg);
+  const msgs=document.getElementById('chat-msgs-'+key);
+  const ty=document.createElement('div');ty.className='cmsg cbot fadein';ty.id='typ-'+key;
+  ty.innerHTML='<span class="tdot"></span><span class="tdot"></span><span class="tdot"></span>';
+  msgs.appendChild(ty);msgs.scrollTop=msgs.scrollHeight;
+  setTimeout(()=>{const t=document.getElementById('typ-'+key);if(t)t.remove();addBot(key,getReply(msg));},900+Math.random()*500);
+}
+
+setTimeout(()=>initChat('sa'),150);
+</script>
+</body>
+</html>
